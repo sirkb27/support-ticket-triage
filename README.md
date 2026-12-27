@@ -6,7 +6,7 @@ An n8n workflow that classifies a support ticket and drafts a reply using Google
 ![n8n workflow canvas](Canvas.png)
 ```
 
-Tickets are classified as `billing`, `bug`, `how-to` or `other. Drafts are returned to the caller and are not sent to customers.
+Tickets are classified as `billing`, `bug`, `how-to` or `other. The response includes the draft plus approve and reject links. The workflow pauses until a reviewer opens one. Nothing is sent to customers yet.
 
 ## Requirements 
 

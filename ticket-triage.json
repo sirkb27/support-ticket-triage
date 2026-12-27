@@ -20,7 +20,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        224,
+        176,
         0
       ],
       "id": "f0c2fd2f-1f10-424e-8a7e-e2c01ffe911b",
@@ -36,27 +36,12 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.3,
       "position": [
-        448,
+        400,
         0
       ],
       "id": "6ab3a298-4c63-4326-ba43-6c2bda79b2a8",
       "name": "Webhook",
       "webhookId": "580eac2b-2c93-4dc0-9442-39ada905901f"
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Classify this support ticket as billing, bug, how-to or other. Reply with one word.\n\nTicket: {{ $json.body.message }}",
-        "batching": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [
-        672,
-        0
-      ],
-      "id": "b32fd43a-4fdb-4352-8fb5-b145cfe92524",
-      "name": "Basic LLM Chain"
     },
     {
       "parameters": {
@@ -81,32 +66,17 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { category: $('Basic LLM Chain').first().json.text.trim(), draft: $json.text } }}",
+        "responseBody": "={{ {\n  category: $('LLM -  Sort').first().json.text.trim(),\n  draft: $('LLM - Reply').first().json.text,\n  approve: $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'decision=approve',\n  reject: $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'decision=reject'\n} }}",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1344,
-        16
+        1200,
+        0
       ],
       "id": "ac09242d-19fd-4849-84be-9e134256f62e",
       "name": "Respond to Webhook"
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Write a short, polite support reply to this ticket. Category: {{ $json.text }}. Do not promise refunds or invent account details.\n\nTicket: {{ $('Webhook').first().json.body.message }}",
-        "batching": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [
-        1008,
-        0
-      ],
-      "id": "8ae7d0f9-65a2-4fa1-b1db-268afc134a19",
-      "name": "Basic LLM Chain1"
     },
     {
       "parameters": {
@@ -126,6 +96,106 @@
           "name": "Google Gemini(PaLM) Api account"
         }
       }
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        1392,
+        0
+      ],
+      "id": "1d2a8168-5013-4f6b-8124-3ea77240554c",
+      "name": "Wait",
+      "webhookId": "d594f784-d128-4812-b919-17502affc977"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "68d4da33-f2f0-4370-9294-43901e43e1ca",
+              "leftValue": "={{ $json.query.decision }} ",
+              "rightValue": "approve ",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1584,
+        0
+      ],
+      "id": "78908f2a-913d-4699-9c47-0c7949cff548",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        96
+      ],
+      "id": "22160cb2-2489-4e71-88c8-afda1eebd25d",
+      "name": "Rejected"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        -96
+      ],
+      "id": "33af3bf4-a93a-470c-8453-2abf6df7aa67",
+      "name": "Approved"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a short, polite support reply to this ticket. Category: {{ $json.text }}. Do not promise refunds or invent account details.\n\nTicket: {{ $('Webhook').first().json.body.message }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        880,
+        0
+      ],
+      "id": "8ae7d0f9-65a2-4fa1-b1db-268afc134a19",
+      "name": "LLM - Reply"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify this support ticket as billing, bug, how-to or other. Reply with one word.\n\nTicket: {{ $json.body.message }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        576,
+        0
+      ],
+      "id": "b32fd43a-4fdb-4352-8fb5-b145cfe92524",
+      "name": "LLM -  Sort"
     }
   ],
   "pinData": {
@@ -153,7 +223,7 @@
       "main": [
         [
           {
-            "node": "Basic LLM Chain",
+            "node": "LLM -  Sort",
             "type": "main",
             "index": 0
           }
@@ -164,19 +234,8 @@
       "ai_languageModel": [
         [
           {
-            "node": "Basic LLM Chain",
+            "node": "LLM -  Sort",
             "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Basic LLM Chain": {
-      "main": [
-        [
-          {
-            "node": "Basic LLM Chain1",
-            "type": "main",
             "index": 0
           }
         ]
@@ -184,14 +243,9 @@
     },
     "Respond to Webhook": {
       "main": [
-        []
-      ]
-    },
-    "Basic LLM Chain1": {
-      "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Wait",
             "type": "main",
             "index": 0
           }
@@ -202,8 +256,59 @@
       "ai_languageModel": [
         [
           {
-            "node": "Basic LLM Chain1",
+            "node": "LLM - Reply",
             "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM - Reply": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM -  Sort": {
+      "main": [
+        [
+          {
+            "node": "LLM - Reply",
+            "type": "main",
             "index": 0
           }
         ]
@@ -215,7 +320,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "e97c7764-04a8-4201-a09d-52a78bde710a",
+  "versionId": "c09b14f2-88dc-4184-9355-779b2007ad94",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "5eb29451558d51572912800bb9e117afda9b5c8f9924427c6cc9b02b94601df6"
