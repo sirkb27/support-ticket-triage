@@ -6,9 +6,9 @@ An n8n workflow that classifies a support ticket and drafts a reply using Google
 ![n8n workflow canvas](canvas.png)
 ```
 
-Tickets are classified as `billing`, `bug`, `how-to` or `other`. Drafts are returned to the caller and are not sent to customers.
+Tickets are classified as `billing`, `bug`, `how-to` or `other. Drafts are returned to the caller and are not sent to customers.
 
-## Requirements
+## Requirements 
 
 - Docker
 - A Gemini API key from [Google AI Studio](https://aistudio.google.com)
