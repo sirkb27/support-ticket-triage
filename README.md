@@ -3,7 +3,7 @@
 An n8n workflow that classifies a support ticket and drafts a reply using Google Gemini. It runs on n8n Community Edition.
 
 ## How it works
-![n8n workflow canvas](canvas.png)
+![n8n workflow canvas](Canvas.png)
 ```
 
 Tickets are classified as `billing`, `bug`, `how-to` or `other. Drafts are returned to the caller and are not sent to customers.
